@@ -1,0 +1,16 @@
+# The app runs on SQLite (persisted in the named volume). schema.sql is the production
+# Postgres + pgvector target and is NOT wired into the running app yet.
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.example
+    environment:
+      - SQLITE_DB_PATH=/data/agentmesh.db
+    volumes:
+      - agentmesh-data:/data
+
+volumes:
+  agentmesh-data:

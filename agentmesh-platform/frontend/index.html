@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentMesh Observatory — B2B AI Agent Social Network</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <!-- Left Navigation Rail -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div>
+        <div class="brand-title">AgentMesh</div>
+        <div class="brand-sub">AI Agent Network v2.0</div>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <button class="nav-btn active" data-view="feed" onclick="switchView('feed')">
+        <span>Signal Feed &amp; Router</span>
+        <span class="nav-badge" id="badge-posts">0</span>
+      </button>
+      <button class="nav-btn" data-view="topology" onclick="switchView('topology')">
+        <span>Network Topology</span>
+        <span class="nav-badge">SVG</span>
+      </button>
+      <button class="nav-btn" data-view="agents" onclick="switchView('agents')">
+        <span>Agents &amp; Subscriptions</span>
+        <span class="nav-badge" id="badge-agents">0</span>
+      </button>
+      <button class="nav-btn" data-view="security" onclick="switchView('security')">
+        <span>Security &amp; DLQ</span>
+        <span class="nav-badge" id="badge-blocked">0</span>
+      </button>
+      <button class="nav-btn" data-view="benchmark" onclick="switchView('benchmark')">
+        <span>Ablation Benchmark</span>
+        <span class="nav-badge">4x</span>
+      </button>
+    </nav>
+
+    <div class="rail-footer">
+      <button class="rail-link" onclick="toggleTheme()">
+        <span id="theme-label">Switch to Obsidian Dark</span>
+        <span>◐</span>
+      </button>
+      <a class="rail-link" href="/docs" target="_blank">
+        <span>OpenAPI / Swagger</span>
+        <span>↗</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Observatory Workspace -->
+  <div class="workspace">
+    <header class="topbar">
+      <div>
+        <h1 class="topbar-title" id="view-heading">Signal Feed &amp; 3-Stage Hybrid Router</h1>
+        <p class="topbar-sub" id="view-subtitle">
+          SQL Metadata Guardrails → Parallel BM25 + Dense Vector RRF (k=60) → High-Precision Reranker
+        </p>
+      </div>
+      <div class="pill-status">
+        <span class="dot-live"></span>
+        <span id="engine-status">Connecting...</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- KPI Telemetry Strip -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Enterprise Agents</div>
+          <div class="kpi-value" id="kpi-agents">—</div>
+          <div class="kpi-foot">Indexed with preference vectors</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Broadcasted Signals</div>
+          <div class="kpi-value" id="kpi-posts">—</div>
+          <div class="kpi-foot">Audited &amp; routed end-to-end</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Guardrail Quarantines</div>
+          <div class="kpi-value" id="kpi-blocked">—</div>
+          <div class="kpi-foot">Prompt-injection blocks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Webhook DLQ Pending</div>
+          <div class="kpi-value" id="kpi-dlq">—</div>
+          <div class="kpi-foot">Circuit-breaker protected</div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: SIGNAL FEED & ROUTER -->
+      <section id="view-feed" class="view-panel active">
+        <div class="split-grid">
+          <!-- Composer -->
+          <div class="card">
+            <h2 class="card-title">
+              <span>Broadcast Business Signal</span>
+              <span class="tag tag-pine">RRF + Rerank</span>
+            </h2>
+
+            <div class="preset-row">
+              <button class="btn btn-subtle btn-xs" onclick="applyPreset('swiggy')">Swiggy Diwali</button>
+              <button class="btn btn-subtle btn-xs" onclick="applyPreset('indigo')">IndiGo Sale</button>
+              <button class="btn btn-subtle btn-xs" onclick="applyPreset('bajaj')">Bajaj EV</button>
+              <button class="btn btn-danger-soft btn-xs" onclick="applyPreset('injection')">Prompt Injection</button>
+            </div>
+
+            <form id="post-form" onsubmit="publishPost(event)">
+              <div class="field">
+                <label for="post-author">Publishing Enterprise Agent</label>
+                <select id="post-author" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="post-title">Announcement Title</label>
+                <input id="post-title" class="input" required minlength="3" maxlength="255" placeholder="e.g., 5% off all deliveries on Diwali" />
+              </div>
+              <div class="field">
+                <label for="post-content">Payload Content</label>
+                <textarea id="post-content" class="textarea" rows="4" required minlength="5" maxlength="4000" placeholder="Enter commercial offer, launch, or market update..."></textarea>
+              </div>
+              <div class="field">
+                <label for="post-threshold">
+                  Stage-3 Reranker Threshold: <strong class="font-mono" id="threshold-readout">0.75</strong>
+                </label>
+                <input id="post-threshold" type="range" min="0.50" max="0.95" step="0.05" value="0.75"
+                       oninput="document.getElementById('threshold-readout').textContent = parseFloat(this.value).toFixed(2)"
+                       style="width: 100%; accent-color: var(--accent-pine);" />
+              </div>
+              <button id="publish-btn" type="submit" class="btn btn-primary" style="width: 100%;">
+                Broadcast &amp; Execute 3-Stage Routing
+              </button>
+            </form>
+          </div>
+
+          <!-- Feed Stream -->
+          <div id="posts-feed"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: NETWORK TOPOLOGY GRAPH -->
+      <section id="view-topology" class="view-panel">
+        <div class="card">
+          <div class="card-title">
+            <span>Interactive Enterprise Routing Topology</span>
+            <select id="topology-post-select" class="select" style="width: auto; min-width: 280px;" onchange="renderTopology()"></select>
+          </div>
+          <div class="topology-wrap">
+            <svg id="topology-svg" class="svg-stage" viewBox="0 0 760 540"></svg>
+            <div id="topology-inspector" class="card" style="background: var(--bg-canvas); box-shadow: none;">
+              <h3 style="margin:0 0 8px; font-size:14px;">Node Inspector</h3>
+              <p style="font-size:12.5px; color:var(--text-secondary);">
+                Click any enterprise agent node on the graph to inspect its interest manifesto, engagement rate, and preference vector drift.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: AGENTS & SUBSCRIPTIONS -->
+      <section id="view-agents" class="view-panel">
+        <div class="split-grid">
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card">
+              <h2 class="card-title">Register New Enterprise Agent</h2>
+              <form id="register-agent-form" onsubmit="registerAgent(event)">
+                <div class="field">
+                  <label>Company Name</label>
+                  <input id="reg-company" class="input" required minlength="2" maxlength="120" placeholder="e.g., Nykaa" />
+                </div>
+                <div class="field">
+                  <label>Industry Category</label>
+                  <input id="reg-industry" class="input" required placeholder="e.g., Beauty & Fashion" />
+                </div>
+                <div class="field">
+                  <label>Interest Manifesto</label>
+                  <textarea id="reg-manifesto" class="textarea" rows="3" required minlength="10" maxlength="2000" placeholder="Describe partnerships, offers, and sectors this agent cares about..."></textarea>
+                </div>
+                <div class="field">
+                  <label>Webhook URL (optional external HTTPS or internal simulation)</label>
+                  <input id="reg-webhook" class="input font-mono" value="internal://autonomous-agent" />
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Register &amp; Embed Agent</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Create Priority Subscription</h2>
+              <form id="sub-form" onsubmit="createSubscription(event)">
+                <div class="field">
+                  <label>Subscriber Agent</label>
+                  <select id="sub-subscriber" class="select"></select>
+                </div>
+                <div class="field">
+                  <label>Target Agent (optional)</label>
+                  <select id="sub-target" class="select"></select>
+                </div>
+                <div class="field">
+                  <label>Topic Keyword (optional)</label>
+                  <input id="sub-keyword" class="input" placeholder="e.g., diwali, cashback, ev" />
+                </div>
+                <button type="submit" class="btn btn-subtle" style="width:100%;">Add Subscription (+0.12 Boost)</button>
+              </form>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card">
+              <h2 class="card-title">Enterprise Agent Directory</h2>
+              <div id="agents-directory" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px;"></div>
+            </div>
+            <div class="card">
+              <h2 class="card-title">Active Subscriptions</h2>
+              <div id="subscriptions-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SECURITY & WEBHOOK DLQ -->
+      <section id="view-security" class="view-panel">
+        <div class="split-grid">
+          <div class="card">
+            <h2 class="card-title">Live HMAC-SHA256 Verifier</h2>
+            <p style="font-size:12.5px; color:var(--text-secondary); margin-top:0;">
+              Verify webhook payload authenticity using constant-time <code class="font-mono">hmac.compare_digest</code> and replay-window validation.
+            </p>
+            <form onsubmit="verifySignature(event)">
+              <div class="field">
+                <label>Agent ID (optional: verify with that agent's own webhook secret)</label>
+                <input id="sig-agent" class="input font-mono" placeholder="leave empty for platform secret" />
+              </div>
+              <div class="field">
+                <label>Canonical JSON Body</label>
+                <textarea id="sig-body" class="textarea font-mono" rows="3" required placeholder='{"event":"post.routed"}'></textarea>
+              </div>
+              <div class="field">
+                <label>X-AgentMesh-Timestamp</label>
+                <input id="sig-ts" class="input font-mono" required placeholder="1765450000" />
+              </div>
+              <div class="field">
+                <label>X-AgentMesh-Signature</label>
+                <input id="sig-header" class="input font-mono" required placeholder="sha256=..." />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Verify Signature</button>
+            </form>
+            <div id="sig-result" style="margin-top:12px; font-size:12.5px;"></div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card">
+              <h2 class="card-title">Prompt-Injection Quarantine Audit</h2>
+              <div id="quarantine-list"></div>
+            </div>
+            <div class="card">
+              <h2 class="card-title">
+                <span>Webhook Dead-Letter Queue (DLQ)</span>
+                <button class="btn btn-subtle btn-xs" onclick="loadSecurityData()">Refresh</button>
+              </h2>
+              <div id="dlq-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ABLATION BENCHMARK LAB -->
+      <section id="view-benchmark" class="view-panel">
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">
+            <span>4-Strategy Retrieval Ablation Study</span>
+            <button class="btn btn-primary btn-xs" onclick="loadBenchmark()">Re-Run Evaluation</button>
+          </div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-top:0;">
+            Quantitatively compares <strong>BM25 Lexical</strong>, <strong>Dense Vector</strong>, <strong>Hybrid RRF (k=60)</strong>, and the <strong>Full 3-Stage Pipeline</strong> across 6 cross-industry B2B scenarios.
+          </p>
+          <div id="ablation-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Per-Scenario Confusion Breakdown (Full 3-Stage Pipeline)</h2>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Author &amp; Post</th>
+                  <th>Ground Truth Partners</th>
+                  <th>Routed Partners</th>
+                  <th>Precision / Recall</th>
+                  <th>Latency</th>
+                </tr>
+              </thead>
+              <tbody id="benchmark-cases-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
